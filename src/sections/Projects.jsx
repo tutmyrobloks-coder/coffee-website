@@ -23,15 +23,13 @@ export default function Projects() {
     return () => { removeEventListener('keydown', esc); removeEventListener('scroll', away); };
   }, [open]);
 
-  let flick = 0;
-  const turn = (d) => { setOpen(false); live.ring.offset -= d * STEP; };
+  const turn = (d) => { setOpen(false); if (document.querySelector('.canvas')) live.ring.turn += d; else live.ring.offset -= d * STEP; };
   const stage = useDrag({
     onStart: () => { live.ring.drag = true; },
-    onMove: (dx) => { if (Math.abs(dx)) { live.ring.offset += dx * 0.0042; flick = dx; live.ring.flick = dx; } },
+    onMove: (dx) => { live.ring.offset += dx * 0.0042; },
     onEnd: (_, far) => {
       live.ring.drag = false;
-      if (far > 7) { live.ring.offset += Math.max(-0.5, Math.min(0.5, (live.ring.flick || 0) * 0.03)); setOpen(false); }
-      live.ring.flick = 0;
+      if (far > 7) setOpen(false);
     },
     onTap: (e) => {
       const r = stage.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;

@@ -3,9 +3,10 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { live, cue } from '../story';
 import { canvasTexture, seeded, softShadowTexture } from './utils';
-import { saucerGeometry } from './spoon';
+import { saucerGeometry, stainable } from './spoon';
 import Cubes from './Cubes';
 import Spoon from './Spoon';
+import { TableBits } from './Bits';
 
 function woodTexture(low) {
   const S = low ? 1024 : 2048;
@@ -57,12 +58,12 @@ export default function Table() {
   const table = useRef({ k: 1 }).current;
   const wood = useMemo(() => woodTexture(live.low), []);
   const g = useMemo(() => ({ saucer: saucerGeometry(live.low ? 64 : 128), top: new THREE.CylinderGeometry(6.2, 6.2, 0.3, 128) }), []);
-  const silver = useMemo(() => new THREE.MeshPhysicalMaterial({ color: '#fbf6ee', metalness: 1, roughness: 0.07 }), []);
+  const silver = useMemo(() => stainable(new THREE.MeshPhysicalMaterial({ color: '#fbf6ee', metalness: 1, roughness: 0.07 })), []);
 
   useFrame(({ scene, size }) => {
     const a = live.anchors.saucer;
     if (!a) return;
-    root.current.visible = a.visible && live.s > 4.4;
+    root.current.visible = a.visible && live.s > 3.95;
     root.current.position.set(a.x, a.y, 0);
     root.current.scale.setScalar(a.k);
     root.current.rotation.x = cue.pitch;
@@ -91,6 +92,7 @@ export default function Table() {
         <mesh geometry={g.saucer} castShadow receiveShadow>
           <meshPhysicalMaterial vertexColors color="#fffdf9" roughness={0.16} side={THREE.DoubleSide} />
         </mesh>
+        <TableBits />
         <Spoon root={root} material={silver} />
       </group>
       <Cubes root={root} />

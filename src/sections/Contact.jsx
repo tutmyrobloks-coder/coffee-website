@@ -30,16 +30,27 @@ export default function Contact() {
   }, []);
 
   const open = (c) => {
-    if (c.href) window.open(c.href, '_blank', 'noopener');
-    else setStatus(`${c.label} will open from here once the link is added.`);
+    if (c.href.startsWith('mailto:')) {
+      // shown as text too, for visitors without a mail app
+      setStatus(c.href.slice(7));
+      location.href = c.href;
+      return;
+    }
+    const tab = window.open(c.href, '_blank');
+    if (tab) tab.opener = null;
+    else location.href = c.href; // the browser blocked the new tab
+
   };
   return (
     <section id="contact" className="contact">
       <div className="sticky">
-        <h2 key={full} aria-live="polite">{full ? <><span>Fresh cup.</span> <span>Your turn.</span></> : <><span>That was</span> <span>the last drop.</span></>}</h2>
+        {/* Both versions are always there; one melts away before the other comes in. */}
+        <h2 className="swap" aria-hidden={full}><span>That was</span> <span>the last drop.</span></h2>
+        <h2 className="swap" aria-hidden={!full}><span>Fresh cup.</span> <span>Your turn.</span></h2>
         <div className="stage" data-stage="saucer" />
         <div className="contact__side">
-          <p>{full ? 'Tell me what you want to build. Pick a sugar cube to choose how we talk.' : 'Another one is on its way.'}</p>
+          <p className="swap" aria-hidden={full}>Another one is on its way.</p>
+          <p className="swap" aria-hidden={!full}>Tell me what you want to build. Pick a sugar cube to choose how we talk.</p>
         </div>
         <button className="spoon" ref={(el) => (live.stir.el = el)} aria-label="Stir the coffee with the spoon" onClick={() => (live.stir.want = true)} />
         <div className="cubes">

@@ -9,7 +9,7 @@ const EMPTY = 0.3, FULL = 1.2;
 
 // tilt, front of the stream falling, coffee moving over, end of the stream falling, upright again
 const film = (t) => ({
-  w: smooth(0, 0.16, t) * (1 - smooth(0.86, 1, t)),
+  w: smooth(0, 0.18, t) * (1 - smooth(0.82, 1, t)),
   head: clamp((t - 0.16) / 0.1),
   m: clamp((t - 0.26) / 0.52),
   tail: clamp((t - 0.78) / 0.1),

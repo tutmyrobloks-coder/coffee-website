@@ -35,7 +35,7 @@ export default function Cubes({ root }) {
 
   useFrame(({ camera }, delta) => {
     const dt = Math.min(delta, 0.05), a = live.anchors.saucer, g = root.current;
-    const show = !!a && g.visible && live.s > 4.75 && !!live.cupObject;
+    const show = !!a && g.visible && live.s > 4 && !!live.cupObject;
     meshes.current.forEach((m) => (m.visible = show));
     if (!show) { live.cubes.forEach((c) => { c.t = null; c.back = LAND; c.toss = false; }); return; }
     g.updateMatrixWorld();

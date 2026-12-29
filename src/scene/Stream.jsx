@@ -123,7 +123,7 @@ export default function Stream({ source = 'cup', side = 0 }) {
 
   return (
     <>
-      <mesh ref={mesh} geometry={geo} material={mats[0]} frustumCulled={false} castShadow />
+      <mesh ref={mesh} geometry={geo} material={mats[0]} frustumCulled={false} castShadow={source !== 'refill'} />
       <instancedMesh ref={drops} args={[null, null, DROPS]} material={mats[1]} frustumCulled={false}>
         <sphereGeometry args={[1, 12, 10]} />
       </instancedMesh>

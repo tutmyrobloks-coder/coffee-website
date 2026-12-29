@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ramp, shade } from './utils.js';
+import { NOISE, ramp, shade } from './utils.js';
 
 const PROFILE = [[0.001, 0.05], [0.6, 0.05], [0.64, 0.075], [0.7, 0.055], [1.2, 0.12], [1.62, 0.27], [1.68, 0.3], [1.69, 0.275], [1.62, 0.225], [1.2, 0.06], [0.75, 0], [0.001, 0]];
 export const saucerGeometry = (seg) => shade(new THREE.LatheGeometry(PROFILE.map(([x, y]) => new THREE.Vector2(x, y)), seg), (x, y, z) => ramp([0.42, 0.27, 0.18], [1, 1, 1], (Math.hypot(x, z) - 0.55) / 0.6));
@@ -61,10 +61,34 @@ export function restingSpoon({ offset = 1.29, start = -0.5, turn = 0.62 } = {}) 
     }
     if (!best || lift + mean < best.h) best = { h: lift + mean, tilt, lift };
   }
+  g.setAttribute('aL', p.clone()); // where each point is along the spoon itself
   const m = new THREE.Matrix4().makeRotationZ(best.tilt).setPosition(start, best.lift + 0.004, offset);
   g.applyMatrix4(m);
   g.rotateY(turn);
   g.userData.rest = new THREE.Matrix4().makeRotationY(turn).multiply(m);
   g.computeVertexNormals();
   return g;
+}
+
+// Coffee left on the metal: a thin amber film up to an uneven line, darker where it pools in the bowl.
+export function stainable(m) {
+  m.stain = { uLine: { value: 0 }, uFilm: { value: 0 } };
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, m.stain);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aL; varying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL=aL;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>
+        #define OCT 3
+        ${NOISE}
+        varying vec3 vL; uniform float uLine,uFilm;`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float n=fbm(vL.xz*vec2(5.,13.)+3.), line=uLine-.16*n-.10*vnoise(vec2(vL.z*42.,2.));
+        float film=smoothstep(line+.02,line-.05,vL.x)*uFilm*step(.001,uLine);
+        float pool=smoothstep(1.,.45,length(vec2((vL.x-.30)/.24,vL.z/.13))+(n-.5)*.5)*film;
+        film*=.62+.6*smoothstep(.3,.65,n);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.105,.034,.008),clamp(film,0.,.93));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.010,.003,.001),pool*.95);`)
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor*=1.-.35*clamp(film,0.,1.)-.6*pool;');
+  };
+  return m;
 }

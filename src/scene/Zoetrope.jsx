@@ -7,7 +7,7 @@ import { NOISE } from './utils';
 
 const N = projects.length;
 export const STEP = (Math.PI * 2) / N;
-const R = 3.35, H = 2.15, ARC = STEP * 0.9;
+const R = 3.35, H = 2.15, ARC = STEP * 0.9, DRIFT = 0.11;
 
 // Six small artworks, one per demo project. uv is 0..1, `a` is hover/active energy.
 const art = /* glsl */ `
@@ -68,7 +68,7 @@ void main(){
 
 export default function Zoetrope() {
   const root = useRef(), wheel = useRef(), panels = useRef([]);
-  const st = useRef({ rot: 0, v: 0, on: Array(N).fill(0), focus: 0 }).current;
+  const st = useRef({ rot: 0, v: 0, on: Array(N).fill(0), focus: 0, to: null, from: 0, held: false }).current;
   const geo = useMemo(() => new THREE.CylinderGeometry(R, R, H, 40, 1, true, -ARC / 2, ARC), []);
   const mats = useMemo(() => projects.map((_, i) => new THREE.ShaderMaterial({
     side: THREE.DoubleSide, toneMapped: false, fragmentShader: art,
@@ -82,18 +82,28 @@ export default function Zoetrope() {
     root.current.visible = a.visible;
     if (!a.visible) { st.seen = false; return; }
     const dt = Math.min(delta, 0.04);
-    // each project lingers in front, but the wheel never quite stops
-    const raw = cue.ring * (N - 1), base = Math.floor(raw), f = raw - base;
-    const e = clamp((f - 0.28) / 0.44), idx = base + lerp(f, e * e * (3 - 2 * e), 0.6);
-    if (!r.drag) r.offset = damp(r.offset, Math.round(r.offset / STEP) * STEP, 5, dt);
-    // The wheel has weight: it eases in, has a top speed and eases out, however far it is asked to go.
-    const goal = -idx * STEP + r.offset;
-    if (live.jumped || !st.seen) { st.rot = goal; st.v = 0; live.jumped = false; st.seen = true; }
-    else if (r.drag) { const p = st.rot; st.rot = damp(st.rot, goal, 22, dt); st.v = (st.rot - p) / dt; }
+    // Scroll turns the wheel evenly, a drag spins it freely, and left alone it keeps drifting. It never snaps or waits.
+    const scrolled = -cue.ring * (N - 1) * STEP;
+    if (live.jumped || !st.seen) { r.offset = r.vel = r.turn = st.v = 0; st.to = null; st.rot = scrolled; live.jumped = false; st.seen = true; }
+    if (r.drag) { st.to = null; st.held = true; }
+    else if (st.held) { st.held = false; r.vel = clamp(st.v, -5, 5); }
+    // the arrows and the closer look bring one picture to the front
+    if (r.turn) { st.to = (Math.round((st.to ?? st.rot) / STEP) - r.turn) * STEP; r.turn = 0; }
+    if (r.focus && st.to === null && !r.drag) st.to = Math.round(st.rot / STEP) * STEP;
+    if (!r.focus && st.to !== null && (Math.abs(st.to - st.rot) < 0.01 || Math.abs(scrolled - st.from) > 0.15)) st.to = null;
+    if (st.to === null) st.from = scrolled;
+    else { r.offset = st.to - scrolled; r.vel = 0; }
+    if (!r.drag && st.to === null) {
+      r.vel = damp(r.vel, live.reduced || live.s < 3.8 ? 0 : -DRIFT, 1.1, dt);
+      r.offset += r.vel * dt;
+    }
+    const goal = scrolled + r.offset;
+    if (r.drag) { const p = st.rot; st.rot = damp(st.rot, goal, 22, dt); st.v = damp(st.v, (st.rot - p) / dt, 14, dt); }
     else {
       const w = 5.2;
-      st.v += ((goal - st.rot) * w * w - st.v * 2 * w) * dt;
-      st.v = clamp(st.v, -2.1, 2.1);
+      // follows the goal and its own speed, so letting go of the wheel does not make it hesitate
+      st.v += ((goal - st.rot) * w * w - (st.v - r.vel) * 2 * w) * dt;
+      st.v = clamp(st.v, -5, 5);
       st.rot += st.v * dt;
     }
     r.rot = st.rot;

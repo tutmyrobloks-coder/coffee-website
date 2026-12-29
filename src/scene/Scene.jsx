@@ -11,6 +11,7 @@ import Cup from './Cup';
 import Stream from './Stream';
 import Steam from './Steam';
 import Beans from './Beans';
+import Bits from './Bits';
 import PageBuild from './PageBuild';
 import Pins from './Pins';
 import Moka from './Moka';
@@ -118,6 +119,7 @@ export default function Scene({ onReady }) {
         <Steam />
         <Steam from="moka" />
         <Beans />
+        <Bits />
         <PageBuild />
         <Pins />
         <Moka />

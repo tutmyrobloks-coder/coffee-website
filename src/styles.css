@@ -29,11 +29,11 @@ i { font-style: normal; }
 [data-grab]:active { cursor: grabbing; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* Layers: room, headline, canvas, content. The canvas holds the cup and hangs above the text. */
+/* Layers: room, canvas, content. The cup travels behind the text everywhere. */
 .room { position: fixed; inset: 0; background: radial-gradient(75% 85% at 50% 46%, #3d1e10 0%, #1c0c06 46%, var(--black) 100%); }
 .back { position: fixed; inset: 0; width: 100%; height: 100lvh; z-index: 2; pointer-events: none; }
-.canvas { position: fixed !important; inset: 0; width: 100% !important; height: 100lvh !important; z-index: 4; }
-.hero__back { z-index: 1; }
+.canvas { position: fixed !important; inset: 0; width: 100% !important; height: 100lvh !important; z-index: 2; }
+.hero__back { z-index: 3; }
 .hero__front, .about, .services, .pricing, .projects, .contact { position: relative; z-index: 3; }
 /* Exceptions: the table fills the screen, so its text lies on it. Services layers its own parts. */
 .contact, .projects.is-open { z-index: 5; }
@@ -69,7 +69,7 @@ i { font-style: normal; }
 
 /* Hero */
 .hero { height: 260vh; }
-.hero__back h1 { position: absolute; inset: 0; font-size: min(13.6vw, 26vh); font-weight: 850; font-stretch: 150%; line-height: 0.8; letter-spacing: -0.035em; color: var(--cream); }
+.hero__back h1 { position: absolute; inset: 0; font-size: min(13.6vw, 26vh); font-weight: 850; font-stretch: 150%; line-height: 0.8; letter-spacing: -0.035em; color: var(--cream); will-change: clip-path; }
 .hero__back h1 span { position: absolute; opacity: 0; transition: opacity 0.9s 0.5s, transform 1.5s 0.35s var(--out); }
 .hero__back h1 span:first-child { left: calc(var(--edge) - 0.05em); top: 15vh; transform: translateX(-0.35em); }
 .hero__back h1 span:last-child { right: var(--edge); bottom: 17vh; transform: translateX(0.35em); }
@@ -97,8 +97,7 @@ i { font-style: normal; }
 .svc[data-hold] { height: calc(130vh + var(--hold)); }
 .pin { position: sticky; z-index: 3; height: 130vh; top: calc(-1 * var(--at)); will-change: transform; }
 .svc:not([data-hold]) > *, .pin > * { position: absolute; z-index: 3; }
-.svc.svc--interactive .copy { z-index: 5; } /* the note lies on the pins, the headline stays behind them */
-.svc--custom { --at: 4vh; --hold: 85vh; --drift: 0.22; }
+.svc--custom { --at: 4vh; --hold: 120vh; --drift: 0.22; }
 .svc h3 { font-size: clamp(38px, 6.4vw, 124px); }
 .svc h3 span { display: block; }
 .copy { max-width: 23em; font-size: clamp(17px, 1.3vw, 23px); }
@@ -109,7 +108,7 @@ i { font-style: normal; }
 .svc--interactive .stage { inset: 45vh 0 12vh; }
 .svc--interactive h3 { left: var(--edge); right: var(--edge); top: 14vh; font-size: min(10.9vw, 23vh); font-stretch: 100%; line-height: 0.84; pointer-events: none; }
 .svc--interactive h3 span:last-child { font-stretch: 150%; }
-.svc--interactive .copy { right: var(--edge); bottom: 7vh; max-width: 21em; padding: 1.1em 1.3em; background: #f1e6d5; border-radius: 3px 26px 3px 26px; }
+.svc--interactive .copy { left: var(--edge); bottom: -7vh; max-width: 24em; }
 .svc--spatial .stage { left: 5vw; top: 24vh; width: 44vw; height: 84vh; }
 .svc--spatial h3 { left: 50vw; top: 44vh; font-size: min(5.2vw, 13vh); }
 .svc--spatial h3 span:first-child { font-size: 3em; font-stretch: 150%; line-height: 0.8; margin-left: -0.05em; }
@@ -145,13 +144,13 @@ i { font-style: normal; }
 .pricing__tag span { display: block; translate: 18px -50%; white-space: nowrap; font-weight: 550; }
 
 /* Projects */
-.projects { height: 420vh; color: var(--ceramic); }
+.projects { height: 100vh; height: 100svh; color: var(--ceramic); }
 .projects .sticky { overflow: clip; }
 .projects h2 { position: absolute; left: var(--edge); top: 13vh; font-size: clamp(26px, 2.5vw, 46px); font-stretch: 115%; }
 .projects .stage { position: absolute; left: 14vw; right: 14vw; top: 6vh; height: 66vh; }
 .projects__info { position: absolute; inset: auto var(--edge) 6vh; display: flex; justify-content: space-between; align-items: flex-end; gap: 4vw; pointer-events: none; }
 .projects__info button { pointer-events: auto; }
-.projects__info h3 { font-size: min(8.6vw, 17vh); font-stretch: 125%; white-space: nowrap; line-height: 0.86; }
+.projects__info h3 { font-size: min(8.6vw, 17vh); font-stretch: 125%; white-space: nowrap; line-height: 0.86; text-shadow: 0 0.02em 0.2em rgb(20 8 3 / 0.6); }
 .projects__info h3 i { display: inline-block; animation: stretch 0.8s calc(var(--i) * 28ms) var(--out) both; }
 @keyframes stretch { from { font-stretch: 50%; opacity: 0; transform: translateY(0.25em); } }
 .projects__meta { width: 21em; flex: none; }
@@ -168,10 +167,13 @@ i { font-style: normal; }
 .contact { height: 220vh; color: var(--ceramic); }
 .contact .sticky { overflow: clip; }
 .contact h2 { position: absolute; left: var(--edge); right: var(--edge); top: 12vh; display: flex; justify-content: space-between; font-size: min(6.3vw, 13vh); font-stretch: 125%; pointer-events: none; }
-.contact h2 span { animation: settle 0.9s var(--out) both; max-width: 5em; }
-.contact h2 span:last-child { text-align: right; animation-delay: 0.08s; }
+.contact h2 span { max-width: 5em; }
+.swap { transition: opacity 1.3s 0.65s cubic-bezier(0.4, 0, 0.3, 1), transform 1.7s 0.65s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.swap[aria-hidden='true'] { opacity: 0; transform: translateY(14px); transition: opacity 0.9s cubic-bezier(0.4, 0, 0.6, 1), transform 0s 0.9s; }
+.contact h2 span:last-child { text-align: right; }
 .contact .stage { position: absolute; left: 24vw; right: 24vw; top: 48vh; height: 44vh; pointer-events: none; }
-.contact__side { position: absolute; left: var(--edge); bottom: 8vh; width: 17.5em; }
+.contact__side { position: absolute; left: var(--edge); bottom: 8vh; width: 17.5em; display: grid; align-items: end; }
+.contact__side p { grid-area: 1 / 1; }
 .spoon { position: absolute; left: 0; top: 0; width: 0; height: clamp(44px, 6vh, 64px); transform-origin: 0 0; }
 .is-flat .spoon { display: none; }
 .cubes { position: absolute; right: var(--edge); bottom: 9vh; display: flex; gap: clamp(10px, 1.4vw, 26px); text-align: center; }
@@ -208,7 +210,7 @@ i { font-style: normal; }
   .svc--interactive h3 { top: 14vh; font-size: 13.8vw; line-height: 0.92; }
   .svc--interactive h3 span:last-child { font-stretch: 125%; }
   .svc--interactive .stage { inset: 36vh 0 40vh; }
-  .svc--interactive .copy { left: var(--edge); bottom: 14vh; padding: 0; background: none; z-index: 3 !important; }
+  .svc--interactive .copy { left: var(--edge); right: var(--edge); bottom: 14vh; }
   .svc--spatial .stage { left: 8vw; right: 8vw; width: auto; top: 24vh; height: 44vh; }
   .svc--spatial h3 { left: var(--edge); top: 72vh; font-size: 9.8vw; }
   .svc--spatial h3 span:first-child { font-size: 2.2em; }
@@ -238,7 +240,7 @@ i { font-style: normal; }
   .contact h2 span { display: block; max-width: none; }
   .contact h2 span:last-child { text-align: left; }
   .contact .stage { left: 4vw; right: 4vw; top: 35.5vh; height: 23vh; }
-  .contact__side { bottom: auto; top: 61vh; width: auto; right: var(--edge); }
+  .contact__side { bottom: auto; top: 61vh; width: auto; right: var(--edge); align-items: start; }
   .cubes { left: var(--edge); right: var(--edge); bottom: 6vh; justify-content: space-between; }
   .cubes .home { width: 22vw; height: 11vh; aspect-ratio: auto; }
   .status { bottom: 1.5vh; font-size: 14px; }

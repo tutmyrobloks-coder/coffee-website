@@ -41,7 +41,7 @@ export default function Pricing() {
       id = requestAnimationFrame(tick);
       if (live.s < 2.7 || live.s > 4.1) return;
       const count = document.querySelector('.canvas') ? live.pour.beaker : 1; // the price rises with the coffee
-      const v = Math.round((priceAt(live.level) * count) / 50) * 50;
+      const v = Math.round((priceAt(live.level) * count) / 5) * 5;
       if (v !== shown) amount.current.textContent = `$${(shown = v).toLocaleString('en-US')}`;
       const o = 1 - smooth(3.46, 3.56, live.s);
       text.current.style.opacity = o;
@@ -66,7 +66,7 @@ export default function Pricing() {
       <div className="sticky">
         <div className="pricing__text" ref={text}>
           <h2>How big is the pour?</h2>
-          <p className="pricing__amount"><small>from</small> <span ref={amount}>$1,800</span></p>
+          <p className="pricing__amount"><small>from</small> <span ref={amount}>$180</span></p>
           <div className="pricing__tier" key={tier}>
             <h3>{p.name}</h3>
             <p>{p.body} {p.time}.</p>

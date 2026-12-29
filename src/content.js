@@ -31,10 +31,10 @@ export const services = {
 
 // DEMO prices. `at` is the height of the mark on the glass, from 0 to 1.
 export const pricing = [
-  { at: 0.2, mark: 'Shot', price: 600, name: 'A single shot', body: 'One page with one strong idea.', time: 'About a week', includes: ['Landing page', 'Responsive layout', 'Light motion'] },
-  { at: 0.44, mark: 'Mug', price: 1800, name: 'A full mug', body: 'A complete site with its own character.', time: 'Three to four weeks', includes: ['Up to six pages', 'Custom visual design', 'Scroll animation'] },
-  { at: 0.68, mark: 'Pot', price: 4200, name: 'The whole pot', body: 'An interactive site built around a 3D scene.', time: 'Five to eight weeks', includes: ['Modelled 3D scene', 'Interactive elements', 'Performance tuning'] },
-  { at: 0.92, mark: 'Roastery', price: 9000, name: 'The roastery', body: 'Something nobody has built before.', time: 'Planned together', includes: ['Concept from zero', 'Custom shaders and physics', 'Support after launch'] },
+  { at: 0.2, mark: 'Shot', price: 60, name: 'A single shot', body: 'One page with one strong idea.', time: 'About a week', includes: ['Landing page', 'Responsive layout', 'Light motion'] },
+  { at: 0.44, mark: 'Mug', price: 180, name: 'A full mug', body: 'A complete site with its own character.', time: 'Three to four weeks', includes: ['Up to six pages', 'Custom visual design', 'Scroll animation'] },
+  { at: 0.68, mark: 'Pot', price: 420, name: 'The whole pot', body: 'An interactive site built around a 3D scene.', time: 'Five to eight weeks', includes: ['Modelled 3D scene', 'Interactive elements', 'Performance tuning'] },
+  { at: 0.92, mark: 'Roastery', price: 900, name: 'The roastery', body: 'Something nobody has built before.', time: 'Planned together', includes: ['Concept from zero', 'Custom shaders and physics', 'Support after launch'] },
 ];
 
 // DEMO projects. The artwork of each one is a shader in scene/Zoetrope.jsx (same order).
@@ -47,9 +47,9 @@ export const projects = [
   { name: 'Orbital', kind: 'Watch launch', body: 'A product page that works like a movement: one gear turns and the whole page follows.' },
 ];
 
-// DEMO links. Replace `href` with a real address and the sugar cube will open it.
+// Where each sugar cube leads.
 export const contacts = [
-  { id: 'mail', label: 'Email', mark: '@', href: null },
-  { id: 'telegram', label: 'Telegram', mark: 'tg', href: null },
-  { id: 'github', label: 'GitHub', mark: 'gh', href: null },
+  { id: 'mail', label: 'Email', mark: '@', href: 'mailto:tutmyrobloks@gmail.com' },
+  { id: 'telegram', label: 'Telegram', mark: 'tg', href: 'https://t.me/dwdimk' },
+  { id: 'github', label: 'GitHub', mark: 'gh', href: 'https://github.com/tutmyrobloks-coder/coffee-website' },
 ];

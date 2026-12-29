@@ -134,9 +134,31 @@ function makeRoom(canvas) {
   };
 }
 
+// The same waterline as in the shader, so the rising coffee swallows the headline in front of the cup.
+const fr = (v) => v - Math.floor(v), mixn = (a, b, t) => a + (b - a) * t;
+const hash = (x, y) => { let a = fr(x * 0.1031), b = fr(y * 0.1031), c = a; const d = a * (b + 33.33) + b * (c + 33.33) + c * (a + 33.33); a += d; b += d; c += d; return fr((a + b) * c); };
+const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u *= u * (3 - 2 * u); v *= v * (3 - 2 * v); return mixn(mixn(hash(i, j), hash(i + 1, j), u), mixn(hash(i, j + 1), hash(i + 1, j + 1), u), v); };
+function waterline(x, u) {
+  const agit = Math.sin(u.uRise * 3.1416);
+  return -0.62 + 1.28 * u.uRise + (Math.sin(x * 3.1 + u.uTime * 0.9) * 0.022 + Math.sin(x * 6.7 - u.uTime * 1.3) * 0.011) * (0.4 + agit)
+    + (noise(x * 2.2, u.uTime * 0.35) - 0.5) * 0.16 * agit + 0.1 * agit * Math.exp(-(((x - u.uCup[0] + 0.14) * 3.2) ** 2));
+}
+let dipped = null;
+function dip(el, u, size) {
+  const state = u.uRise <= 0 ? 'dry' : u.uRise >= 1 ? 'gone' : 'wet';
+  if (state === dipped && state !== 'wet') return;
+  dipped = state;
+  el.style.visibility = state === 'gone' ? 'hidden' : '';
+  if (state !== 'wet') { el.style.clipPath = ''; return; }
+  const top = el.getBoundingClientRect().top, pts = ['0 -20%', '100% -20%'];
+  for (let i = 32; i >= 0; i--) pts.push(`${((i / 32) * 100).toFixed(1)}% ${((0.5 - waterline((i / 32 - 0.5) * u.uAspect, u)) * size.height - top).toFixed(1)}px`);
+  el.style.clipPath = `polygon(${pts.join()})`;
+}
+
 export default function Backdrop() {
+  const title = useRef();
   const room = useRef();
-  useEffect(() => { room.current = makeRoom(document.querySelector('.back')); }, []);
+  useEffect(() => { title.current = document.querySelector('.hero__back h1'); dipped = null; room.current = makeRoom(document.querySelector('.back')); }, []);
   useFrame(({ viewport, size }) => {
     const H = viewport.height, cup = live.cupPos, a = live.anchors.saucer;
     const u = {
@@ -145,6 +167,7 @@ export default function Backdrop() {
       uPool: a && cue.dusk > 0 ? [a.x / H, a.y / H + 0.12] : [0, 0],
     };
     room.current?.(u, size.width, size.height);
+    if (title.current) dip(title.current, u, size);
   });
   return null;
 }

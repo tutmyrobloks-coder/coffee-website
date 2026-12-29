@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { live, damp, lerp, smooth } from '../story';
 import { seeded } from './utils';
 
-function beanGeometry() {
+export function beanGeometry() {
   const g = new THREE.SphereGeometry(1, 36, 26);
   const p = g.attributes.position, v = new THREE.Vector3();
   const col = new Float32Array(p.count * 3);

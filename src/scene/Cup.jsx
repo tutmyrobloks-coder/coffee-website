@@ -73,17 +73,19 @@ export default function Cup() {
 
     // Between the blob, the glass and the wheel the cup glides instead of dropping: a shallow arc with some weight to it.
     y += (Math.sin(Math.PI * cue.dockBeaker) * 0.28 + Math.sin(Math.PI * cue.dockRing) * 0.34) * k;
-    const soft = smooth(2.8, 2.86, live.s) * (1 - smooth(4.0, 4.2, live.s)), rate = lerp(90, 11, soft);
+    const soft = smooth(2.8, 2.86, live.s) * (1 - smooth(5.1, 5.24, live.s)), pour = smooth(2.66, 2.72, live.s) * (1 - smooth(2.8, 2.84, live.s)) + smooth(5.1, 5.24, live.s), rate = lerp(lerp(15, 45, pour), 10, soft);
     if (slosh.gx === undefined || live.reduced) { slosh.gx = x; slosh.gy = y; slosh.gk = k; }
     x = slosh.gx = damp(slosh.gx, x, rate, dt);
     y = slosh.gy = damp(slosh.gy, y, rate, dt);
     k = slosh.gk = damp(slosh.gk, k, rate, dt);
 
     // However fast the page moves, the cup never leaves the screen.
-    const inView = 1 - smooth(4.98, 5.15, live.s), near = (12 - cue.z) / 12, mx = (viewport.width / 2) * near - 1.4 * k, my = (viewport.height / 2) * near - 0.98 * k;
+    const inView = 1 - smooth(4.98, 5.15, live.s), near = (12 - cue.z) / 12, mx = (viewport.width / 2) * near - 1.6 * k, my = (viewport.height / 2) * near - 0.98 * k;
     x = lerp(x, clamp(x, -mx, mx), inView);
     y = lerp(y, clamp(y, -my, my), inView);
 
+    // arriving from the wheel it swings out to the right, clear of the project's name
+    x += Math.sin(Math.PI * cue.dockSaucer) * 1.3 * k;
     const air = 1 - cue.dockSaucer;
     const calm = live.reduced ? 0 : air * (1 - 0.7 * Math.max(cue.dockBeaker - cue.dockRing, 0));
     y += Math.sin(t * 0.9) * 0.05 * calm + (1 - live.intro) * viewport.height * 0.9;
@@ -95,11 +97,12 @@ export default function Cup() {
     const g = outer.current, c = inner.current;
     g.position.set(x, y, cue.z - 1.6 * (live.anchors.ring?.k ?? 0) * smooth(0.6, 1, cue.dockRing) * (1 - cue.dockSaucer));
     g.scale.setScalar(k);
-    g.rotation.x = cue.pitch;
+    const turn = (name, v) => (slosh[name] = slosh[name] === undefined || live.reduced ? v : damp(slosh[name], v, 14, dt));
+    g.rotation.x = turn('rx', cue.pitch);
     c.rotation.set(
-      cue.tiltX + slosh.tiltX + Math.sin(t * 0.7) * 0.025 * calm + (1 - live.intro) * 0.5,
-      cue.spin + p.sx * 0.28 * lean + live.spin.a + (1 - live.intro) * -2.4,
-      cue.tiltZ * (1 - live.pour.w) + live.pour.tilt + slosh.tiltZ + Math.cos(t * 0.8) * 0.02 * calm,
+      turn('tx', cue.tiltX) + slosh.tiltX + Math.sin(t * 0.7) * 0.025 * calm + (1 - live.intro) * 0.5,
+      turn('ty', cue.spin) + p.sx * 0.28 * lean + live.spin.a + (1 - live.intro) * -2.4,
+      turn('tz', cue.tiltZ * (1 - live.pour.w) + live.pour.tilt) + slosh.tiltZ + Math.cos(t * 0.8) * 0.02 * calm,
       'ZXY',
     );
 
@@ -110,14 +113,15 @@ export default function Cup() {
     slosh.vz += (-slosh.z * 70 - slosh.vz * 3.2 + ay * 1.0 + p.vy * 1.3) * dt;
     slosh.x = clamp(slosh.x + slosh.vx * dt, -0.16, 0.16);
     slosh.z = clamp(slosh.z + slosh.vz * dt, -0.16, 0.16);
+    if (live.stir.speed) { slosh.vx += live.stir.x * live.stir.speed * 0.5 * dt; slosh.vz += live.stir.z * live.stir.speed * 0.5 * dt; } // the coffee leans after the spoon
     const pouring = live.pour.landed ? 0.06 : 0;
     const refilling = live.refill.landed ? 0.6 : 0;
     // stirring: the coffee picks up the spoon's speed and keeps turning for a while after it
     const sr = live.stir, su = coffee.uniforms;
-    slosh.whirl = damp(slosh.whirl || 0, sr.speed, sr.speed ? 3 : 0.9, dt);
+    slosh.whirl = damp(slosh.whirl || 0, sr.speed * 0.8, sr.speed ? 1.8 : 0.7, dt);
     su.uSwirl.value = (su.uSwirl.value + slosh.whirl * dt) % (Math.PI * 2);
     su.uTwist.value = slosh.whirl * 0.42;
-    if (sr.speed) su.uHit.value.set(sr.x, sr.z);
+    if (sr.wet) su.uHit.value.set(sr.x, sr.z);
     else su.uHit.value.multiplyScalar(Math.exp(-3 * dt));
     slosh.stir = damp(slosh.stir, clamp(Math.abs(slosh.x) * 3 + pouring + refilling + Math.min(0.35, sr.speed * 0.05) + live.splash), 5, dt);
     live.splash = damp(live.splash, 0, 2.5, dt);
