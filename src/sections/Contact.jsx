@@ -30,16 +30,13 @@ export default function Contact() {
   }, []);
 
   const open = (c) => {
-    if (c.href.startsWith('mailto:')) {
-      // shown as text too, for visitors without a mail app
-      setStatus(c.href.slice(7));
-      location.href = c.href;
-      return;
-    }
+    const mail = c.href.startsWith('mailto:');
+    if (mail) setStatus(c.href.slice(7)); // shown as text too, for visitors without a mail app
     const tab = window.open(c.href, '_blank');
-    if (tab) tab.opener = null;
-    else location.href = c.href; // the browser blocked the new tab
-
+    if (!tab) { location.href = c.href; return; } // the browser blocked the new tab
+    tab.opener = null;
+    // A mail app leaves its tab empty: clear it away when the visitor comes back.
+    if (mail) addEventListener('focus', () => { try { if (tab.location.href === 'about:blank') tab.close(); } catch { /* a web mail is open there */ } }, { once: true });
   };
   return (
     <section id="contact" className="contact">

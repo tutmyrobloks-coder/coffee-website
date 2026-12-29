@@ -27,6 +27,8 @@ const cubeFace = (text) => canvasTexture(256, 256, (g) => {
 const v = new THREE.Vector3(), eye = new THREE.Vector3(), dir = new THREE.Vector3(), cup = new THREE.Vector3();
 const inv = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
 
+const SINK = 1.2; // seconds in the coffee before the link opens
+
 // Click a cube and it jumps into the cup, sinks, dissolves, and a new one drops back in its place.
 export default function Cubes({ root }) {
   const meshes = useRef([]);
@@ -58,7 +60,7 @@ export default function Cubes({ root }) {
 
       if (c.toss && live.s > 5.2) {
         c.toss = false;
-        if (c.t == null) { c.t = 0; c.wet = false; }
+        if (c.t == null) { c.t = 0; c.wet = c.told = false; }
       }
       if (c.t != null) {
         c.t += dt;
@@ -68,7 +70,8 @@ export default function Cubes({ root }) {
         v.y = y0 + (surface - y0) * u + 4 * 1.95 * u * (1 - u);
         turn = u * Math.PI * 2 + w * 0.5;
         if (u === 1) {
-          if (!c.wet) { c.wet = true; live.splash = 1; c.onDrop?.(); }
+          if (!c.wet) { c.wet = true; live.splash = 1; }
+          if (!c.told && w > SINK) { c.told = true; c.onDrop?.(); } // the link opens once the cube has gone under
           v.y += 0.12 * Math.exp(-3 * w) * Math.sin(9 * w) - size * 0.75 * smooth(0, 1.3, w);
           scale = 1 - smooth(0.7, 1.6, w);
           if (w > GONE) { c.t = null; c.back = 0; }
